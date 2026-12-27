@@ -1,0 +1,501 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "b.execution.library-experiment-profile.v1",
+  "title": "Experimental real-library adapter profile; public B contract unchanged",
+  "description": "Same six-field top level and typed execution evidence; library adapter explicitly records not_run_library_adapter for reduction. Not the frozen public batch profile.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "case_kind",
+    "run_kind",
+    "statistics_eligible",
+    "results"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "b.execution.v1"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "case_kind": {
+      "enum": [
+        "teaching",
+        "real"
+      ]
+    },
+    "run_kind": {
+      "const": "real"
+    },
+    "statistics_eligible": {
+      "const": false
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/result"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "case_kind": {
+            "const": "teaching"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "statistics_eligible": {
+            "const": false
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "observationStatus": {
+      "enum": [
+        "return",
+        "exception",
+        "timeout",
+        "compile_error",
+        "infrastructure_error",
+        "not_configured"
+      ]
+    },
+    "processRecord": {
+      "type": "object",
+      "required": [
+        "command_text",
+        "exit_code",
+        "stdout",
+        "stderr",
+        "duration_ms",
+        "timed_out"
+      ],
+      "properties": {
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "command_text": {
+          "type": "string"
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "stdout": {
+          "type": "string"
+        },
+        "stderr": {
+          "type": "string"
+        },
+        "duration_ms": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "timed_out": {
+          "type": "boolean"
+        },
+        "timeout_s": {
+          "type": "number"
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "required": [
+        "role",
+        "status"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "before",
+            "patch",
+            "reference"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/observationStatus"
+        },
+        "value": {
+          "description": "typed return value; present ONLY when status=return. A boolean false is a value, never a mismatch flag."
+        },
+        "value_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value_canonical": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exception": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "class_sha256_from_disk": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "loaded_class_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "loaded_class_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "class_loading_verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "class_loading_violation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dependency_jars": {
+          "type": "array"
+        },
+        "compile": {
+          "$ref": "#/$defs/processRecord"
+        },
+        "runner_compile": {
+          "$ref": "#/$defs/processRecord"
+        },
+        "run": {
+          "$ref": "#/$defs/processRecord"
+        },
+        "program_stdout": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "log_paths": {
+          "type": "object"
+        },
+        "work_dir": {
+          "type": "string"
+        }
+      }
+    },
+    "oracle": {
+      "type": "object",
+      "required": [
+        "status",
+        "classification",
+        "patch_verdict"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "evaluated",
+            "not_evaluated",
+            "undetermined"
+          ]
+        },
+        "classification": {
+          "enum": [
+            "patch_regression",
+            "patch_repair",
+            "patch_incomplete",
+            "patch_new_divergence",
+            "no_observable_difference",
+            null
+          ]
+        },
+        "patch_verdict": {
+          "type": "string",
+          "description": "never contains 'patch_correct'"
+        },
+        "compare_policy": {
+          "type": "object"
+        },
+        "reference": {
+          "type": "object",
+          "required": [
+            "kind",
+            "trusted",
+            "provenance"
+          ],
+          "properties": {
+            "kind": {
+              "const": "reference_implementation"
+            },
+            "trusted": {
+              "type": "boolean"
+            },
+            "provenance": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_sha256": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "observations": {
+          "type": "object"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "behavior_difference": {
+          "type": "object",
+          "description": "explicit booleans (or null when undetermined); NOT a return value",
+          "properties": {
+            "before_vs_reference_equal": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "patch_vs_reference_equal": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "before_vs_patch_equal": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "patch_vs_before_equal": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "regression_detected": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "statistics_eligible": {
+          "const": false
+        }
+      }
+    },
+    "reduction": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "applied",
+            "not_eligible",
+            "not_implemented",
+            "not_run_in_batch",
+            "not_run_library_adapter"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "original_input": {
+          "type": "array"
+        },
+        "final_input": {
+          "type": "array"
+        },
+        "property_preserved": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "budget": {
+          "type": "object"
+        },
+        "stop_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attempt_count": {
+          "type": "integer"
+        },
+        "replays_are_real": {
+          "const": true
+        },
+        "reference_or_expected_answer_modified": {
+          "const": false
+        },
+        "report_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "candidate_id",
+        "execution_status",
+        "versions",
+        "oracle",
+        "reduction"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string"
+        },
+        "execution_status": {
+          "type": "string"
+        },
+        "versions": {
+          "type": "object",
+          "required": [
+            "before",
+            "patch",
+            "reference"
+          ],
+          "properties": {
+            "before": {
+              "$ref": "#/$defs/version"
+            },
+            "patch": {
+              "$ref": "#/$defs/version"
+            },
+            "reference": {
+              "$ref": "#/$defs/version"
+            }
+          }
+        },
+        "oracle": {
+          "$ref": "#/$defs/oracle"
+        },
+        "reduction": {
+          "$ref": "#/$defs/reduction"
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "arguments": {
+              "type": "array",
+              "description": "A's declaration-ordered arguments"
+            },
+            "java_declaration_order": {
+              "type": "array"
+            },
+            "input_values": {
+              "type": "array"
+            },
+            "a_linkage": {
+              "type": "string"
+            },
+            "source_hashes": {
+              "type": "object"
+            },
+            "class_hashes": {
+              "type": "object"
+            },
+            "class_loading_verified": {
+              "type": "object"
+            },
+            "commands": {
+              "type": "object"
+            },
+            "log_paths": {
+              "type": "object"
+            },
+            "stdout": {
+              "type": "object"
+            },
+            "stderr": {
+              "type": "object"
+            },
+            "work_dir": {
+              "type": "string"
+            },
+            "statistics_exclusion_reason": {
+              "type": "array"
+            }
+          }
+        }
+      }
+    }
+  }
+}

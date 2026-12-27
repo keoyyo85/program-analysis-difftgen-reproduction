@@ -1,0 +1,52 @@
+{
+  "schema_version": "b.run.v1",
+  "case_id": "teaching-int-threshold",
+  "case_kind": "teaching",
+  "run_tag": "teaching-plumbing",
+  "analysis_path": "outputs/a/handoff/analysis.example.json",
+  "source_role_map": {
+    "before_source": "examples/teaching/int-threshold/before/Threshold.java",
+    "patch_source": "examples/teaching/int-threshold/patch/Threshold.java",
+    "diff_path": "examples/teaching/int-threshold/patch.diff"
+  },
+  "versions": {
+    "before": {
+      "source_path": "examples/teaching/int-threshold/before/Threshold.java",
+      "expected_sha256": "4d1684f4318779d8cb7de433f6ed07e6c7c6f6230a084bee8ad9ff97613d990a"
+    },
+    "patch": {
+      "source_path": "examples/teaching/int-threshold/patch/Threshold.java",
+      "expected_sha256": "582fc873cc49fa8ee0b8ecb3032e3556d6cfcf9df51e790c76f6e8112ce904db"
+    },
+    "reference": null
+  },
+  "oracle": {
+    "kind": "reference_implementation",
+    "trusted": false,
+    "provenance": "A's offline package deliberately supplies NO correct reference for the teaching example. B must NOT treat 'before' as the correct answer. Oracle stays not_evaluated/unknown.",
+    "provenance_sha256_verified": false
+  },
+  "target": {
+    "class_name": "teaching.Threshold",
+    "method_name": "decide",
+    "return_type": "int",
+    "is_static": true,
+    "parameters": [
+      {"name": "score", "java_type": "int"},
+      {"name": "label", "java_type": "java.lang.String"}
+    ]
+  },
+  "dependencies": [],
+  "timeouts": {"compile_s": 60, "run_s": 20},
+  "java": {"javac": "javac", "java": "java"},
+  "reduction": {
+    "enabled": false,
+    "max_attempts": 40,
+    "constraints": {
+      "java.lang.String": {"min_length": 1, "max_length": 64},
+      "int": {"min": -2147483648, "max": 2147483647}
+    }
+  },
+  "statistics_eligible": false,
+  "statistics_note": "Teaching plumbing check only: validates A parsing, declaration-ordered arguments and isolated before/patch execution. No reference, no oracle, never a real regression claim."
+}

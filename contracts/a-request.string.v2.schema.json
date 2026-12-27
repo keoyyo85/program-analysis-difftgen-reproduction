@@ -1,0 +1,20 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"a.request.string.v2",
+ "type":"object","additionalProperties":false,
+ "required":["schema_version","case_id","case_kind","before_source","patch_source","diff_path","target_signature","config"],
+ "properties":{
+  "schema_version":{"const":"a.request.string.v2"},"case_id":{"type":"string","minLength":1},
+  "case_kind":{"enum":["real","teaching"]},"before_source":{"type":"string"},"patch_source":{"type":"string"},
+  "diff_path":{"type":"string"},"target_signature":{"type":"string"},
+  "config":{"type":"object","additionalProperties":false,"required":["seed"],"properties":{
+   "seed":{"type":"integer"},"budget":{"type":"integer","minimum":0,"maximum":128},
+   "max_length":{"type":"integer","minimum":0,"maximum":256},
+   "seed_inputs":{"type":"array","items":{"type":"string"}},
+   "separators":{"type":"array","items":{"type":"string","minLength":1,"maxLength":1}},
+   "alphabet":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"string","minLength":1,"maxLength":1}},
+   "max_component_length":{"type":"integer","minimum":0,"maximum":3},
+   "mode":{"enum":["full","seeds","random","no_embedding","no_impact","no_neighbours","adaptive"]}
+  }}
+ }
+}

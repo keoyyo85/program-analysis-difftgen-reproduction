@@ -1,0 +1,37 @@
+{
+  "vul_id": "VUL4J-14",
+  "cve": "CVE-2021-29425",
+  "upstream_commit": "2736b6fe0b3fa22ec8e2b4184897ecadb021fc78",
+  "upstream_blob_before": "51a128bc63350b405e752547551b28d38125ffd7",
+  "upstream_blob_fixed": "30f2343e42d3e5684a9f9b1a1945fc037fabff2c",
+  "assembly": "byte-exact fixed source with official patch reversed; git blob IDs checked",
+  "download_sources": {
+    "FilenameUtils-fixed.java": {
+      "url": "https://raw.githubusercontent.com/apache/commons-io/2736b6fe0b3fa22ec8e2b4184897ecadb021fc78/src/main/java/org/apache/commons/io/FilenameUtils.java",
+      "sha256": "dc05d2223824423dba5a7da91ea455763508924ae67216df48ca7303d19f4196"
+    },
+    "FilenameUtilsTestCase-fixed.java": {
+      "url": "https://raw.githubusercontent.com/apache/commons-io/2736b6fe0b3fa22ec8e2b4184897ecadb021fc78/src/test/java/org/apache/commons/io/FilenameUtilsTestCase.java",
+      "sha256": "d580d1b25654f38f7f8373e30349ce59bb12e11c01ea902c14bf64938c55c862"
+    },
+    "TestUtils.java": {
+      "url": "https://raw.githubusercontent.com/apache/commons-io/2736b6fe0b3fa22ec8e2b4184897ecadb021fc78/src/test/java/org/apache/commons/io/testtools/TestUtils.java",
+      "sha256": "571793d477059c117d0858719d79aab2f102afc77634c073421c086af4bdfc2d"
+    },
+    "IO-556.patch": {
+      "url": "https://github.com/apache/commons-io/commit/2736b6fe0b3fa22ec8e2b4184897ecadb021fc78.patch",
+      "sha256": "e5f442d0937dcb85469a9d0e27fa714db814a959b6c0519fa161d548ce9ba01d"
+    },
+    "commons-io-2.7.jar": {
+      "url": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.7/commons-io-2.7.jar",
+      "sha256": "4547858fff38bbf15262d520685b184a3dce96897bc1844871f055b96e8f6e95"
+    }
+  },
+  "labels": {
+    "upstream": "developer_fix_positive_control",
+    "incomplete": "AI_assisted_synthetic_incomplete_patch_not_author_patch",
+    "regression": "AI_assisted_synthetic_regression_patch_not_author_patch"
+  },
+  "scope": "one class + original single-class test suite, not a full Vul4J checkout",
+  "generator_isolation": "A sees only before/candidate/diff/allowed domain config; reference and test expected values are B/C-only"
+}

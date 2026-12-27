@@ -1,0 +1,66 @@
+{
+  "schema_version": "b.run.v1",
+  "case_id": "historical-lang51-fes-replay",
+  "case_kind": "real",
+  "run_tag": "historical_baseline_replay-lang51-fes",
+  "input_mode": "standalone_inputs",
+  "analysis_path": null,
+  "source_role_map": {},
+  "standalone_inputs": [["Fes"]],
+  "source_provenance": {
+    "description": "B-only historical baseline replay. Input BooleanUtils.toBoolean(\"Fes\") is the ORIGINAL DiffTGen automatically generated counterexample. It is NOT produced by A's new strategy and is NEVER counted in any new-strategy detection rate.",
+    "document": "outputs/reproduction/sample/SOURCES.md",
+    "before_role": "outputs/reproduction/sample/bug/BooleanUtils.java -- author reproduction of the buggy version (missing 'return false;' in switch case 3)",
+    "patch_role": "outputs/reproduction/sample/patch/BooleanUtils.java -- Nopol CONDITIONAL patch replacing 'if (ch == Y)' with 'if (str!=null)' at line 677",
+    "reference_role": "outputs/reproduction/sample/fix/BooleanUtils.java -- correct version from Apache commons-lang fixed revision 796b898281af571a510d96487dcd95699ac1e435 (Defects4J Lang/51, LANG-365); recorded by A in MANIFEST.json",
+    "expected_historical_replay": {"bug": false, "patch": true, "fix": false},
+    "dependency": "Maven Central commons-lang:commons-lang:2.3 (official binary, 245274 bytes)",
+    "hash_authority": "A's MANIFEST.json files_sha256 for the three sources; B verifies the same bytes on disk"
+  },
+  "versions": {
+    "before": {
+      "source_path": "outputs/reproduction/sample/bug/BooleanUtils.java",
+      "expected_sha256": "ee5fe4714d2666a99e039eef4f97a6ab84113e12fd755e6660ceaeaaa7e7bf9b"
+    },
+    "patch": {
+      "source_path": "outputs/reproduction/sample/patch/BooleanUtils.java",
+      "expected_sha256": "62f04185d6c9274bcaa76c36cd3437cf9dfd1b8fcbee9f371b6b723963c79be7"
+    },
+    "reference": {
+      "source_path": "outputs/reproduction/sample/fix/BooleanUtils.java",
+      "expected_sha256": "0853d6d4df53ab6e8e78715b27a77fea581fdb9841381744ac06d56f41be360e"
+    }
+  },
+  "oracle": {
+    "kind": "reference_implementation",
+    "trusted": true,
+    "provenance": "SOURCES.md documents the correct version's origin (Defects4J Lang/51 fixed revision + Apache commons-lang commit); MANIFEST.json records its SHA-256; B verifies the bytes on disk and that each JVM loads its OWN compiled BooleanUtils.class ahead of the dependency jar. Reference is the correct implementation, not an expected-answer table.",
+    "provenance_sha256_verified": true
+  },
+  "target": {
+    "class_name": "org.apache.commons.lang.BooleanUtils",
+    "method_name": "toBoolean",
+    "return_type": "boolean",
+    "is_static": true,
+    "parameters": [
+      {"name": "str", "java_type": "java.lang.String"}
+    ]
+  },
+  "dependencies": [
+    {
+      "path": "D:/Downloads/commons-lang-2.3.jar",
+      "sha256": "069361c71f22f8d7fbd4c3a568c015e2809327fc2e68699aeb63a64178cde56f"
+    }
+  ],
+  "timeouts": {"compile_s": 90, "run_s": 20},
+  "java": {"javac": "javac", "java": "java"},
+  "reduction": {
+    "enabled": true,
+    "max_attempts": 16,
+    "constraints": {
+      "java.lang.String": {"min_length": 1, "max_length": 64}
+    }
+  },
+  "statistics_eligible": false,
+  "statistics_note": "historical_baseline_replay only. This is a self-test that proves B really loads three DIFFERENT BooleanUtils classes; it is not an A-generated candidate and never enters detection-rate statistics."
+}

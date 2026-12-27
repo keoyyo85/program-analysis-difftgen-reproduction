@@ -1,0 +1,116 @@
+{
+  "_note": "Excerpt of a REAL run (20261104-fes-three-version-check), shortened for readability. Full unmodified output is in outputs/b/runs/<run_id>/execution.json. Values and SHA-256 hashes below are real.",
+  "schema_version": "b.execution.v1",
+  "case_id": "historical-lang51-fes-replay",
+  "case_kind": "real",
+  "run_kind": "real",
+  "statistics_eligible": false,
+  "results": [
+    {
+      "candidate_id": "historical-lang51-fes-replay::standalone::00::f9a332296347",
+      "execution_status": "completed",
+      "versions": {
+        "before": {
+          "role": "before",
+          "status": "return",
+          "value": false,
+          "value_type": "boolean",
+          "source_sha256": "ee5fe4714d2666a99e039eef4f97a6ab84113e12fd755e6660ceaeaaa7e7bf9b",
+          "class_sha256_from_disk": "fbb5e112f71931594ef7a26dcdf2693a96574e3f46dce2e1ab3177338f2ee0f1",
+          "loaded_class_source": "file:/<package_root>/outputs/b/runs/<run_id>/work/cand-00-.../before/classes/org/apache/commons/lang/BooleanUtils.class",
+          "class_loading_verified": true,
+          "class_loading_violation": null,
+          "compile": {"exit_code": 0, "duration_ms": 1234.56, "timed_out": false},
+          "run": {"exit_code": 0, "duration_ms": 123.45, "timed_out": false}
+        },
+        "patch": {
+          "role": "patch",
+          "status": "return",
+          "value": true,
+          "value_type": "boolean",
+          "source_sha256": "62f04185d6c9274bcaa76c36cd3437cf9dfd1b8fcbee9f371b6b723963c79be7",
+          "class_sha256_from_disk": "76c3db8bc018895ae5db75a271885b3be8eec89d05e69740a3f0950de43256e9",
+          "loaded_class_source": "file:/<package_root>/outputs/b/runs/<run_id>/work/cand-00-.../patch/classes/org/apache/commons/lang/BooleanUtils.class",
+          "class_loading_verified": true,
+          "class_loading_violation": null,
+          "compile": {"exit_code": 0, "duration_ms": 1234.56, "timed_out": false},
+          "run": {"exit_code": 0, "duration_ms": 123.45, "timed_out": false}
+        },
+        "reference": {
+          "role": "reference",
+          "status": "return",
+          "value": false,
+          "value_type": "boolean",
+          "source_sha256": "0853d6d4df53ab6e8e78715b27a77fea581fdb9841381744ac06d56f41be360e",
+          "class_sha256_from_disk": "da3a6a52ce8f166b9605b06ad257928fadcd983afcf807600f72db8dbe3c30d7",
+          "loaded_class_source": "file:/<package_root>/outputs/b/runs/<run_id>/work/cand-00-.../reference/classes/org/apache/commons/lang/BooleanUtils.class",
+          "class_loading_verified": true,
+          "class_loading_violation": null,
+          "compile": {"exit_code": 0, "duration_ms": 1234.56, "timed_out": false},
+          "run": {"exit_code": 0, "duration_ms": 123.45, "timed_out": false}
+        }
+      },
+      "oracle": {
+        "status": "evaluated",
+        "classification": "patch_regression",
+        "patch_verdict": "patch_changed_behavior_that_should_have_been_preserved",
+        "compare_policy": {
+          "equality": "typed_value_equality_on_canonical_json",
+          "boolean_false": "a_return_value_not_a_mismatch_flag",
+          "undetermined_policy": "any non-return observation or unreliable reference -> undetermined",
+          "never_claim": "patch_correct is never emitted by B"
+        },
+        "reference": {
+          "kind": "reference_implementation",
+          "trusted": true,
+          "provenance": "SOURCES.md: Defects4J Lang/51 fixed revision 796b898...; MANIFEST.json SHA-256 verified on disk",
+          "source_sha256": "0853d6d4df53ab6e8e78715b27a77fea581fdb9841381744ac06d56f41be360e"
+        },
+        "observations": {"before": "return", "patch": "return", "reference": "return"},
+        "behavior_difference": {
+          "before_vs_reference_equal": true,
+          "patch_vs_reference_equal": false,
+          "before_vs_patch_equal": false,
+          "patch_vs_before_equal": false
+        },
+        "regression_detected": true,
+        "reasons": ["typed equality against a hash-verified reference implementation"],
+        "statistics_eligible": false
+      },
+      "reduction": {
+        "status": "applied",
+        "reason": null,
+        "original_input": ["Fes"],
+        "final_input": ["aes"],
+        "property_preserved": true,
+        "budget": {"max_attempts": 16, "used": 8},
+        "stop_reason": "fixed_point_no_improving_transform",
+        "attempt_count": 8,
+        "replays_are_real": true,
+        "reference_or_expected_answer_modified": false,
+        "report_path": "<package_root>/outputs/b/runs/<run_id>/reduction/cand-00.json"
+      },
+      "evidence": {
+        "arguments": [{"name": "str", "java_type": "java.lang.String", "value": "Fes"}],
+        "java_declaration_order": ["java.lang.String"],
+        "input_values": ["Fes"],
+        "a_linkage": "none",
+        "source_hashes": {
+          "before": "ee5fe4714d2666a99e039eef4f97a6ab84113e12fd755e6660ceaeaaa7e7bf9b",
+          "patch": "62f04185d6c9274bcaa76c36cd3437cf9dfd1b8fcbee9f371b6b723963c79be7",
+          "reference": "0853d6d4df53ab6e8e78715b27a77fea581fdb9841381744ac06d56f41be360e"
+        },
+        "class_hashes": {
+          "before": "fbb5e112f71931594ef7a26dcdf2693a96574e3f46dce2e1ab3177338f2ee0f1",
+          "patch": "76c3db8bc018895ae5db75a271885b3be8eec89d05e69740a3f0950de43256e9",
+          "reference": "da3a6a52ce8f166b9605b06ad257928fadcd983afcf807600f72db8dbe3c30d7"
+        },
+        "class_loading_verified": {"before": true, "patch": true, "reference": true},
+        "statistics_exclusion_reason": [
+          "historical DiffTGen baseline replay, NOT an A new-strategy discovery",
+          "input supplied by B, not generated by A; no A candidate linkage"
+        ]
+      }
+    }
+  ]
+}

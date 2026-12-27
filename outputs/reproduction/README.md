@@ -1,6 +1,6 @@
 # DiffTGen 最小基线复现
 
-本轮只编译作者工具、运行作者 Lang_51 / Nopol 单样例，未实现课程新增模块。
+本轮只编译作者工具、运行作者 Lang_51 / Nopol 单样例。
 
 **最新结果：** 后续 3 次独立 180 秒搜索中，第 2 次自动生成 `Fes` 区分测试；实际三版本回放及显式 JUnit 4.11 验证均确认 bug/fix 通过、Nopol patch 断言失败。首轮保留不变。见 `CONTINUATION.md`、`VALIDATION.md` 和 `continuation-result.csv`。
 
@@ -56,6 +56,3 @@ wsl -d Ubuntu-22.04 -- bash /mnt/d/CodexOutputs/2026-10-27/14-difftgen-https-git
 
 作者代码改动详见 `author-changes.patch` 和 `CHANGES.md`。构建本身会重新生成作者 lib/myprinter.jar，需与语义代码修改区分。
 
-## 课程后续
-
-第 14 题还需实现补丁影响输入/分支提取、邻近输入生成、多版本比较、参考实现或规格 oracle、最小反例，以及原测试集与追加测试的对照。需在更多真实补丁上测错误补丁检出率、误报率、开销，单列 oracle 不可靠情况；再按课件选择 Vul4J 安全修复扩展。自造不完整补丁应单独标注。本轮未做这些新增模块或评估。
