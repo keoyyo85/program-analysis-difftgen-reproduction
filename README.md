@@ -30,6 +30,22 @@ python -m modules.c.evaluate --output work/run01 --cases regression --seeds 1410
 python -m unittest discover -s tests/evaluate
 ```
 
+## 本地评估 Agent
+
+完成依赖准备后，在项目根目录运行以下命令。
+
+```bash
+python -m modules.c.agent --case regression --output work/agent01
+```
+
+[Agent](modules/c/agent.py) 采用本地规则选择下一步，无需模型服务。可选样例包括人工变体 `regression`、`incomplete`、官方对照 `upstream` 和缺少可靠参考的 `unknown-oracle`。使用 `--seed` 指定种子，默认为 14101。
+
+1. 先用 full 策略执行最多 12 条候选。核对执行状态、类加载记录、参考可信度及逐条判定与汇总是否一致。
+2. 仅在执行完整且未检出时，追加一轮 adaptive，最多 24 条。两轮可能包含相同输入，每轮限时 240 秒。
+3. 发现反例就记录输入与三个版本的返回值。参考不足时返回 unknown。预算耗尽只表示本轮未检出。
+
+打开输出目录中的 `report.md` 查看结论，`agent.json` 保存决策步骤、执行命令和反例。Agent 默认跳过缩减，需要 JUnit 回放时使用上方完整评估入口。Agent 运行结果与下方固定预算基准分开统计。
+
 ## 读取结果
 
 终端按样例、策略、种子显示执行状态、输入数量和错误观测数。上面的快速示例在固定种子下会得到 `completed inputs=12 findings=2`。两个输入暴露的是同一个人工补丁的问题。
