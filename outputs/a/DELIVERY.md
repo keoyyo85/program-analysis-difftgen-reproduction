@@ -1,10 +1,9 @@
-# A 模块最小闭环交付
+# 条件分析器早期版本记录
 
-已实现独立于作者工具的局部条件/分支提取、直接参数与简单局部赋值关联、修改前后边界候选生成、预算/去重记录及 B mock 接口。未实现 B/C 完整模块，没有新增真实检出率结论。
+已实现独立于作者工具的局部条件/分支提取、直接参数与简单局部赋值关联、修改前后边界候选生成、预算/去重记录及 B mock 接口。此阶段尚未集成执行器与批量评估，没有新增真实检出率结论。
 
 ## 文件归属
 
-- `docs/COLLABORATION.md`：三人职责、目录归属、当前基线版本和证据位置。
 - `docs/INTERFACES.md`、`contracts/*.schema.json`、`contracts/examples/`：v1 JSON 契约和完整示例。
 - `modules/a/java/AstExport.java`：复用作者 JDT jar 的只读 AST 导出器。
 - `modules/a/analysis.py`、`ast_bridge.py`、`cli.py`：diff 校验、条件/分支定位、局部关联和候选输入。

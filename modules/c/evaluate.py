@@ -231,13 +231,30 @@ def main():
     ap.add_argument('--seeds',default=','.join(map(str,SEEDS)));ap.add_argument('--modes',default=','.join(MODES))
     ap.add_argument('--cases',default='upstream,incomplete,regression,unknown-oracle');ap.add_argument('--budget',type=int,default=36)
     ap.add_argument('--skip-reduction',action='store_true');args=ap.parse_args()
-    out=args.output.resolve();out.mkdir(parents=True,exist_ok=False);rows=[];original={};reduced=set();start=time.monotonic()
-    seeds=[int(s) for s in args.seeds.split(',')];modes=args.modes.split(',')
-    if not modes or any(m not in MODES+['seeds','adaptive'] for m in modes):raise ValueError('unsupported mode')
-    if not seeds or not 0 <= args.budget <= 128:raise ValueError('invalid seed list or budget')
+    try:
+        seeds = [int(s) for s in args.seeds.split(',')]
+    except ValueError:
+        ap.error('--seeds requires comma-separated integers')
+    modes = args.modes.split(',')
+    cases = args.cases.split(',')
+    if not set(modes) <= set(MODES + ['seeds', 'adaptive']):
+        ap.error('unsupported mode')
+    if not set(cases) <= {'upstream', 'incomplete', 'regression', 'unknown-oracle'}:
+        ap.error('unknown case')
+    if not 0 <= args.budget <= 128:
+        ap.error('--budget must be between 0 and 128')
+    for name, values in [('seeds', seeds), ('cases', cases), ('modes', modes)]:
+        if len(values) != len(set(values)):
+            ap.error(f'duplicate entries in --{name}')
+    out = args.output.resolve()
+    try:
+        out.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        ap.error(f'Output already exists: {out}. Choose a new directory.')
+    rows, original, reduced = [], {}, set()
+    start = time.monotonic()
     for seed in seeds:
-      for kind in args.cases.split(','):
-        if kind not in ('upstream','incomplete','regression','unknown-oracle'):raise ValueError('unknown case')
+      for kind in cases:
         try:
             run_case(args,out,rows,original,reduced,seed,kind)
         except Exception as exc:
@@ -265,4 +282,15 @@ def main():
          'original_suite':original,'note':'No claim of full-project Vul4J reproduction or universal patch correctness'})
     print('OUTPUT='+str(out),flush=True)
 
-if __name__=='__main__':main()
+    failed = False
+    for row in rows:
+        status = row['run_status']
+        print(f"{row['case_variant']} / {row['mode']} / {row['seed']}: {status} "
+              f"inputs={row['candidate_count']} findings={row['wrong_observations']}", file=sys.stderr)
+        if status in ('failure', 'timeout'):
+            failed = True
+            print(row.get('postprocessing_error') or row.get('error') or row['path'], file=sys.stderr)
+    return int(failed)
+
+if __name__ == '__main__':
+    sys.exit(main())

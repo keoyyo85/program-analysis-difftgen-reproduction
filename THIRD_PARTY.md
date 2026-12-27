@@ -7,3 +7,7 @@
 - JDK、Ant、Commons Lang 依赖包通过原官方分发地址下载使用，不打包上传至本仓库。各组件仍适用各自许可。
 
 本仓库没有将第三方材料统一重新许可。历史课件摘录不纳入公开上传。
+
+## 实现来源
+
+本版本整合了[原项目](https://gitee.com/fx85_1_0/program-analysis-difftgen-reproduction)的三版本执行、参考判定、缩减和实验统计实现。Apache Commons IO 的授权与声明见[样例目录](cases/real/vul4j14/third_party)。

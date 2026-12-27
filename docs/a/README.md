@@ -1,6 +1,6 @@
 # A 模块：局部条件分析与边界输入
 
-实现位置 `modules/a`，接口见 `docs/INTERFACES.md`、`contracts/*.schema.json`；职责和文件归属见 `docs/COLLABORATION.md`。
+实现位置 `modules/a`，接口见 `docs/INTERFACES.md`、`contracts/*.schema.json`。
 
 ## 运行
 

@@ -22,6 +22,10 @@ FILES = {
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 
+def verify_bytes(name, data, expected):
+    if sha(data) != expected:
+        raise ValueError(f"SHA-256 mismatch: {name}. Check the source or cached file.")
+
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -55,21 +59,24 @@ def main():
         dest=cache/name
         if not dest.exists():
             with urllib.request.urlopen(url, timeout=60) as r: data=r.read()
-            assert sha(data)==expected, name
+            verify_bytes(name, data, expected)
             save(dest,data)
-        assert sha(dest.read_bytes())==expected, name
+        verify_bytes(name, dest.read_bytes(), expected)
+        print(f"Verified {dest.name}")
     if "--dependencies-only" in sys.argv: return
     base=ROOT/'cases/real/vul4j14'; patch=(cache/'IO-556.patch').read_bytes().decode()
     source_path='src/main/java/org/apache/commons/io/FilenameUtils.java'
     fixed=(cache/'FilenameUtils-fixed.java').read_bytes().decode()
     before=reverse_file(fixed,patch,source_path)
     blob=lambda s: hashlib.sha1(('blob '+str(len(s.encode()))+'\0').encode()+s.encode()).hexdigest()
-    assert blob(before).startswith('51a128bc633') and blob(fixed).startswith('30f2343e42d')
+    if not (blob(before).startswith('51a128bc633') and blob(fixed).startswith('30f2343e42d')):
+        raise ValueError("Unexpected upstream source or patch context")
     save(base/'before/FilenameUtils.java', before.encode())
     save(base/'reference/FilenameUtils.java', fixed.encode())
     save(base/'upstream/FilenameUtils.java', fixed.encode())
     needle='return isValidHostName(hostnamePart) ? pos : NOT_FOUND;'
-    assert fixed.count(needle)==1
+    if not (fixed.count(needle)==1):
+        raise ValueError("Unexpected upstream source or patch context")
     synthetic={
       'incomplete': fixed.replace(needle,"return fileName.charAt(0) == '\\\\' || isValidHostName(hostnamePart) ? pos : NOT_FOUND;"),
       'regression': fixed.replace(needle,'return hostnamePart.length() > 1 && isValidHostName(hostnamePart) ? pos : NOT_FOUND;'),
@@ -77,7 +84,8 @@ def main():
     for name,source in synthetic.items(): save(base/name/'FilenameUtils.java', source.encode())
     test_path='src/test/java/org/apache/commons/io/FilenameUtilsTestCase.java'
     original_test=reverse_file((cache/'FilenameUtilsTestCase-fixed.java').read_bytes().decode(),patch,test_path)
-    assert blob(original_test).startswith('5404868fa44')
+    if not (blob(original_test).startswith('5404868fa44')):
+        raise ValueError("Unexpected upstream source or patch context")
     save(base/'original-tests/FilenameUtilsTestCase.java',original_test.encode())
     save(base/'original-tests/TestUtils.java',(cache/'TestUtils.java').read_bytes())
     save(base/'provenance/upstream.patch',patch.encode())
