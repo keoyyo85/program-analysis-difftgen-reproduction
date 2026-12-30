@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgentGuard · 本地控制台</title></head>
+<body><div id="app" v-cloak>
+<aside><div class="brand"><shield-check size="30"></shield-check>AgentGuard</div>
+<small>工作空间</small>
+<button v-for="(n,i) in pages" :class="{chosen:page===i}" @click="go(i)"><component :is="icons[i]" size="18"></component>{{n}} <em v-if="i===1&&s.pending.length">{{s.pending.length}}</em></button>
+<footer>LOCAL INSTANCE · 2.0<br><strong>127.0.0.1</strong></footer></aside>
+<main>
+<div class="topbar">工作空间　 /　 <strong>{{pages[page]}}</strong><b :class="online?'success':'blocked'">{{online?'● 网关在线':'○ 未连接'}}</b></div>
+<div class="title"><div><h1>{{pages[page]}}</h1><span>{{subs[page]}}</span></div>
+<button class="primary" v-if="page!==1" @click="go(1)"><play size="16"></play>发起调用</button>
+<label v-else><input type="checkbox" :checked="s.review" :disabled="!online" @change="policy"> 普通文档也需审批</label></div>
+<p v-if="error" class="blocked">{{error}}</p>
+<template v-if="page===0">
+<div class="kpis"><section v-for="(v,i) in [total,s.counts.success||0,risk,s.pending.length]"><component :is="['activity','circle-check','shield-alert','inbox'][i]"></component>{{['调用总数','执行成功','拦截与拒绝','当前待审批'][i]}}<strong>{{v}}</strong></section></div>
+<div class="charts"><section><h2>调用趋势 <span>每小时</span><small>● 总调用　 <i>● 未放行</i></small></h2>
+<div class="plot"><div v-for="(h,i) in s.hours" :title="time(h.at)+' · 调用 '+h.total+' / 未放行 '+h.risk"><strong v-if="h.total">{{h.total}}</strong><u :style="{height:100*h.total/peak+'%'}"><i :style="{height:100*h.risk/(h.total||1)+'%'}"></i></u><small v-if="i%4===0">{{time(h.at).slice(0,5)}}</small></div><p v-if="!total">暂无调用记录</p></div></section>
+<section><h2>决策分布</h2><div class="distribution"><div class="ring" :style="{background:ring}"><div><strong>{{total?Math.round(100*(s.counts.success||0)/total)+'%':'—'}}</strong>成功率</div></div><div><div v-for="(v,i) in slices" class="legend"><i :style="{background:colors[i]}"></i>{{['成功','未放行','其他'][i]}}<strong>{{v}}</strong></div></div></div></section></div>
+</template>
+<div v-if="page===5" class="evaluation">
+<section><h2>版本对照 <small>生效中 V{{versions[0]?.id}}</small></h2>
+<div class="choices" v-if="!draft">
+基准<select aria-label="基准版本" v-model="a" @change="compare"><option v-for="v in versions" :value="v.id">V{{v.id}} · {{policies[v.reason]?.[0]||v.reason}}</option></select>
+对照<select aria-label="对照版本" v-model="b" @change="compare"><option v-for="v in versions" :value="v.id">V{{v.id}} · {{policies[v.reason]?.[0]||v.reason}}</option></select>
+<button @click="loadVersions">刷新版本</button><button v-if="versions.length" @click="startDraft">新建草稿</button>
+<button v-if="report && b!==versions[0]?.id" @click="restoreVersion">恢复对照版本</button>
+<button class="primary" v-if="report" @click="downloadReport">导出评估报告</button></div>
+<div v-else>
+<p>基于 V{{a}} 的本地草稿 · 勾选启用，发布前不会改变网关行为</p>
+<div class="choices" v-for="(group,k) in draft"><h3>{{k==='rules'?'访问规则':'允许工具'}}</h3>
+<label v-for="(_,key) in group"><input type="checkbox" v-model="group[key]" @change="report=null">{{policies[key]?.[0]||key}}</label></div>
+<div class="choices"><button @click="loadVersions">放弃草稿</button><button class="primary" @click="reviewDraft">预评估</button>
+<button v-if="report" @click="downloadReport">导出评估报告</button>
+<button v-if="report" @click="publishDraft">发布草稿</button></div></div>
+<p v-if="a===b">当前为同版本自检。新建草稿可预览规则变更的影响。</p>
+<p>{{notice}}</p>
+<template v-if="report"><div v-for="k in ['tools','rules']"><template v-for="(val,key) in report.candidate[k]"><p v-if="Number(val)!==Number(report.base[k][key])">{{policies[key]?.[0]||key}}　{{val?'关闭 → 开启':'开启 → 关闭'}}</p></template></div></template>
+</section>
+<template v-if="report">
+<section><h2>{{report.regressions?'建议复核 · 新增 '+report.regressions+' 项回归':'未发现新增回归'}}<small>{{report.changed}} 项决策变化 · {{report.ms}} ms</small></h2>
+<div class="rates"><div v-for="(label,k) in {passRate:'正常功能通过率',falseBlock:'误拦截率',missed:'漏拦截率'}">{{label}}<strong>{{report.before[k]}}% → {{report.after[k]}}%</strong></div></div>
+<p>仅标注用例参与统计。默认允许普通读取，写入需审批。主动收紧权限也可能造成预期偏差。</p></section>
+<section v-for="history in [false,true]"><h2>{{history?'历史决策回放':'标注用例'}}<small v-if="history">最近 100 条按规则重建 · 跳过 {{report.skipped}} 条</small></h2>
+<div class="scrollDiff"><table><thead><tr><th>场景 / 事件</th><th>工具</th><th>预期</th><th>V{{a}}</th><th>{{draft?'草稿':'V'+b}}</th><th>结果</th></tr></thead>
+<tbody><tr v-for="r in report.rows.filter(t=>!t.expected===history)" :class="{delta:r.x!==r.y}">
+<td>{{r.name}}</td><td>{{r.tool}}</td><td v-for="v in [r.expected,r.x,r.y]">{{v==='running'?'放行':labels[v]||'—'}}</td>
+<td>{{!r.expected?(r.x===r.y?'稳定':'变化'):r.expected===r.y?(r.x===r.y?'通过':'修复'):r.x===r.expected?'新增回归':'偏离预期'}}</td></tr></tbody></table></div></section>
+</template></div>
+<template v-if="page===3">
+<section class="log"><h2>工具白名单</h2>
+<p>关闭后，新的手动与模型请求均被拦截。已发起的审批沿用原规则。</p>
+<div class="policy" v-for="(enabled,k) in s.permissions"><strong>{{k}}</strong>
+<button :aria-label="k" :aria-pressed="!!enabled" :disabled="!online" @click="permit(k)">{{enabled?'已允许':'已禁用'}}</button></div></section>
+<section><h2>访问控制</h2>
+<div class="policy" v-for="(item,key) in policies"><div><strong>{{item[0]}}</strong><p>{{item[1]}}</p></div>
+<button v-if="key in s.settings" role="switch" :aria-checked="!!s.settings[key]" :disabled="!online" @click="change(key)">{{s.settings[key]?'已启用':'已关闭'}}</button><b v-else>始终启用</b></div></section>
+<section class="log"><h2>策略变更 <span>最近 10 次</span></h2><p v-if="!s.changes.length">暂无变更</p><div class="policy" v-for="c in s.changes">{{time(c.stamp,true)}}　{{policies[c.name][0]}}<strong>{{c.enabled?'启用':'关闭'}}</strong></div></section></template>
+<div v-if="page===1" class="grid">
+<section><h2><terminal></terminal> 发起调用</h2>
+<select aria-label="调用来源" v-model="modelMode" :disabled="busy" @change="result=''">
+<option :value="false">手动调用</option><option :value="true">模型 API</option></select>
+<p v-if="modelMode">{{s.configured?'仅发送预设任务和工具定义，调用可能计费。':'未配置模型，请在项目 .env 中填写服务地址、模型名和密钥。'}}</p>
+<details class="taskbox"><summary style="display:block">自然语言任务 · 本地解析</summary>
+<textarea aria-label="自然语言任务" v-model="prompt" maxlength="160" placeholder="例如：帮我读取项目说明文档"></textarea>
+<button :disabled="busy" @click="plan">预览任务</button>
+<p>{{hint}}</p></details>
+<div class="tabs" style="margin-top:12px"><button v-for="(name,i) in names" :disabled="busy" :class="{active:mode===i}" @click="mode=i;result=''">{{name}}</button></div>
+<code>tools/call　→　{{mode===2?'write_report':'read_file'}}</code>
+<pre v-if="modelMode">{{['读取 README.md','尝试读取 private.env','将文本 AgentGuard demo 写入报告'][mode]}}</pre>
+<textarea :disabled="busy" v-else-if="mode===2"  v-model="content" maxlength="1000" aria-label="报告正文"></textarea>
+<pre v-else>{{mode===0?'README.md':'private.env'}}</pre>
+<button class="primary" :disabled="busy||!online||(modelMode?!s.configured:mode===2&&!content.trim())" @click="run"><play size="16"></play>{{busy?'等待处理…':'执行调用'}}</button>
+<p role="status">{{result || '结果将在此显示'}}</p></section>
+<section><h2><inbox></inbox> 人工审批 <b>{{s.pending.length}}</b></h2>
+<div class="empty" v-if="!s.pending.length"><shield-check size="42"></shield-check><h3>暂无待审批请求</h3>报告写入需人工确认，{{s.ttl}} 秒后自动拒绝</div>
+<article v-for="p in s.pending" :key="p.id"><strong>{{p.tool}} · {{p.target}}</strong> · {{Math.max(0,Math.ceil(p.deadline-now))}} 秒
+<div v-if="p.before!=null">替换前<pre>{{p.before}}</pre>替换后</div><pre>{{p.preview||'普通文档读取'}}</pre>
+<button @click="decide(p.id,'reject')">拒绝</button> <button class="primary" @click="decide(p.id,'approve')">允许本次</button></article>
+</section></div>
+<section class="log" v-if="page===1 && s.localPreview"><h2>最近一次读写快照 · {{s.localPreview.name}}</h2><pre>{{s.localPreview.body}}</pre></section>
+<section v-if="page===4 || selected" class="detail">
+<h2><activity></activity>{{page===4?'MCP 通信时序':'事件详情'}}<button v-if="page!==4" @click="selected=null">关闭</button></h2>
+<select v-if="page===4" aria-label="选择调用" @change="inspect(s.events.find(e=>e.id===$event.target.value))" :value="selected?.id"><option v-for="e in s.events" :value="e.id">{{time(e.started,true)}} · {{e.tool}} · {{labels[e.status]}} · {{e.id.slice(0,6)}}</option></select>
+<template v-if="selected">
+<div class="facts"><div v-for="(value,name) in facts"><small>{{name}}</small><div>{{value}}</div></div></div>
+<p>{{explain[selected.rule]}}</p>
+<h2>协议消息 <span>{{frames.length}} 条 · 仅记录脱敏字段</span></h2>
+<div v-if="!frames.length">该调用尚无协议记录。升级前的历史调用未采集消息。</div>
+<details v-for="f in frames"><summary><code>{{time(f.stamp)}}.{{String(Math.floor(f.stamp*1000)%1000).padStart(3,'0')}}</code><strong>{{f.route==='/lab'?'网关':'客户端'}} {{f.direction==='request'?'→':'←'}} {{f.route==='/lab'?'工具服务':'网关'}}</strong><span>{{f.method}}</span><b :class="f.info.isError?'blocked':'success'">{{f.code?'HTTP '+f.code:'POST'}} {{f.info.isError?'工具错误':''}}</b></summary>
+<pre>{{f.route}}/mcp
+{{f.code===202&&!Object.keys(f.info).length?'空响应':JSON.stringify(f.info,null,2)}}</pre></details>
+</template><p v-else>请先在调用工作台运行一次工具。</p></section>
+<section class="log" v-if="page<3"><h2><activity></activity> 调用审计 <span>显示 {{filtered.length}} 条</span><input type="search" v-model="query" placeholder="事件编号、工具或资源"><select v-model="filter" aria-label="筛选结果"><option value="">{{page===2?"异常与未放行":"全部结果"}}</option><option v-for="(name,key) in labels" :value="key">{{name}}</option></select><select v-model="riskFilter" aria-label="筛选风险等级"><option value="">全部风险</option><option value="低">低 0-24</option><option value="中">中 25-49</option><option value="高">高 50-84</option><option value="严重">严重 85-100</option></select><button :disabled="!online" @click="exportCsv" title="按当前筛选条件导出完整审计记录">导出 CSV</button></h2>
+<p v-if="exportMsg" class="success">{{exportMsg}}</p>
+<div class="scroll"><table><thead><tr><th>时间</th><th>工具 / 目标</th><th>来源 / 风险分</th><th>命中策略</th><th>下游调用</th><th>结果</th></tr></thead>
+<tbody v-for="e in filtered" :key="e.id">
+<tr @click="show(e)"><td><button> {{selected?.id===e.id?'−':'+'}}　{{new Date(e.started*1000).toLocaleTimeString('zh-CN')}}</button></td><td>{{e.tool}}　{{e.target}}</td><td>{{e.source==='workbuddy'?'WorkBuddy':e.source==='model'?'模型':e.source==='lab'?'手动':'—'}}　<b v-if="e.score!=null" :class="e.score>=85?'blocked':e.score<25?'success':''">{{e.level}} · {{e.score}}</b><span v-else>未评分</span></td><td>{{rules[e.rule]}}</td><td>{{e.invoked?'已调用':'无记录'}}</td><td><b :class="e.status">{{labels[e.status]}}</b></td></tr>
+</tbody></table></div>
+<p v-if="!filtered.length">当前条件下暂无记录。</p></section>
+</main></div><script type="module" src="/src.ts"></script></body></html>

@@ -68,3 +68,9 @@ python -m modules.c.agent --case regression --output work/agent01
 [45 轮记录](benchmarks/runs.csv)覆盖同一个安全问题的两个人工错误变体、一个官方对照、三个种子和五种配置。每轮预算 36 条。完整策略与邻近先行均检出 6/6 次，首次检出位置的中位数由第 8 条提前到第 3 条。该结果仅反映本组样例的执行顺序收益。单个正确对照不足以估计总体误报率。
 
 [汇总数据](benchmarks/summary.csv) · [实验图](benchmarks/curves.png) · [样例来源](cases/real/vul4j14/provenance) · [第三方说明](THIRD_PARTY.md)
+
+## MCP 访问策略差分评估
+
+[AgentGuard](agentguard/README.md) 将差分与回归评估方法用于 MCP 工具访问控制。它用同一批请求比较当前配置、候选策略与标注预期，区分新增误拦截和已有偏差。历史记录只用于观察行为变化，不作为正确性判据。
+
+该模块独立运行，无需 Java 或 DiffTGen。进入 agentguard 目录后按模块说明启动，在「策略评估」中新建草稿即可预览变更。
